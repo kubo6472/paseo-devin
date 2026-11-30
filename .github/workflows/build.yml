@@ -100,7 +100,22 @@ jobs:
             else
               git diff "$mb" "$head_sha" > /tmp/pr.diff
             fi
-            git apply --3way /tmp/pr.diff
+            if git apply --3way /tmp/pr.diff; then
+              echo "PR applied cleanly."
+            else
+              echo "Conflicts — applying resolutions from conflict-resolutions/."
+              conflicts="$(git diff --name-only --diff-filter=U)"
+              test -n "$conflicts"
+              for f in $conflicts; do
+                o="../conflict-resolutions/$f"
+                if [ ! -f "$o" ]; then
+                  echo "No checked-in resolution for $f" >&2
+                  exit 1
+                fi
+                cp "$o" "$f"
+                git add "$f"
+              done
+            fi
           fi
 
       - name: Build upstream, then your layer on top
