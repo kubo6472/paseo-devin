@@ -18,9 +18,9 @@ env:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2604
     steps:
-      - uses: actions/checkout@v7
+      - uses: useblacksmith/checkout@v1
         with:
           persist-credentials: false
 
@@ -60,7 +60,7 @@ jobs:
           fi
 
       # fetch-depth 0: `git apply --3way` needs the base blobs from history.
-      - uses: actions/checkout@v7
+      - uses: useblacksmith/checkout@v1
         if: steps.check.outputs.build == 'true'
         with:
           repository: getpaseo/paseo
